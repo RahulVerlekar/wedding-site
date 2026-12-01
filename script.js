@@ -442,6 +442,44 @@
     let scaleCurrent = 1;
     let attractHerCurrent = 0;
 
+    const herAuraEl = document.querySelector(".her-aura");
+    const heroImgEl = document.querySelector(".hero-img-art");
+    const HER_IMG_X = 0.605;
+    const HER_IMG_Y = 0.46;
+
+    function getHerCoords() {
+      const rect = heroEl ? heroEl.getBoundingClientRect() : { left: 0, top: 0, width, height };
+      const natW = heroImgEl?.naturalWidth || 1600;
+      const natH = heroImgEl?.naturalHeight || 900;
+      const scale = Math.max(rect.width / natW, rect.height / natH);
+      const renderedW = natW * scale;
+      const renderedH = natH * scale;
+      const isMobile = width <= 640;
+      const objPosX = isMobile ? 0.53 : 0.5;
+      const objPosY = isMobile ? 0.46 : 0.48;
+      const localX = (rect.width - renderedW) * objPosX + renderedW * HER_IMG_X;
+      const localY = (rect.height - renderedH) * objPosY + renderedH * HER_IMG_Y;
+      return {
+        localX,
+        localY,
+        screenX: rect.left + localX,
+        screenY: rect.top + localY,
+      };
+    }
+
+    function syncHerAura() {
+      if (!herAuraEl) return;
+      const { localX, localY } = getHerCoords();
+      herAuraEl.style.left = `${localX.toFixed(1)}px`;
+      herAuraEl.style.top = `${localY.toFixed(1)}px`;
+    }
+
+    syncHerAura();
+    window.addEventListener("resize", syncHerAura);
+    if (heroImgEl && !heroImgEl.complete) {
+      heroImgEl.addEventListener("load", syncHerAura);
+    }
+
     function drawOrbs(now) {
       ctx.clearRect(0, 0, width, height);
 
@@ -480,11 +518,7 @@
       scaleCurrent += (targetScale - scaleCurrent) * 0.045;
       attractHerCurrent += (attractHer - attractHerCurrent) * 0.055;
 
-      // Varsha's coordinates on the hero (matches .her-aura position)
-      const heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
-      const inMobileCrop = width <= 640;
-      const herX = width * (inMobileCrop ? 0.58 : 0.595);
-      const herY = heroRect ? heroRect.top + heroRect.height * 0.49 : height * 0.49;
+      const { screenX: herX, screenY: herY } = getHerCoords();
 
       const MAX_SINK = 44;
 

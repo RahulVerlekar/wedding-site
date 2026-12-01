@@ -444,8 +444,8 @@
 
     const herAuraEl = document.querySelector(".her-aura");
     const heroImgEl = document.querySelector(".hero-img-art");
-    const HER_IMG_X = 0.605;
-    const HER_IMG_Y = 0.46;
+    const HER_IMG_X = 0.545;
+    const HER_IMG_Y = 0.45;
 
     function getHerCoords() {
       const rect = heroEl ? heroEl.getBoundingClientRect() : { left: 0, top: 0, width, height };
@@ -455,8 +455,8 @@
       const renderedW = natW * scale;
       const renderedH = natH * scale;
       const isMobile = width <= 640;
-      const objPosX = isMobile ? 0.53 : 0.5;
-      const objPosY = isMobile ? 0.46 : 0.48;
+      const objPosX = isMobile ? 0.51 : 0.5;
+      const objPosY = isMobile ? 0.38 : 0.34;
       const localX = (rect.width - renderedW) * objPosX + renderedW * HER_IMG_X;
       const localY = (rect.height - renderedH) * objPosY + renderedH * HER_IMG_Y;
       return {

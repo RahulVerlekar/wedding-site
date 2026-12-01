@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul &amp; Varsha — Save the Date | 02.03.2027</title>
+  <meta name="description" content="Save the Date for the wedding of Rahul Verlekar &amp; Varsha Bandodkar on Tuesday, 2nd March 2027 at Daivadnya Bhavan, Margao, Goa." />
+
+  <!-- Open Graph / WhatsApp Preview -->
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="Rahul &amp; Varsha — Save the Date" />
+  <meta property="og:description" content="Tuesday, 2nd March 2027 • Daivadnya Bhavan, Calconda, Margao, Goa" />
+  <meta property="og:image" content="assets/hero-retouched.jpg" />
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="theme-color" content="#120E0C" />
+
+  <link rel="icon" type="image/svg+xml" href="assets/monogram.svg" />
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400;1,500&family=JetBrains+Mono:wght@400;500&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <!-- Ambient Sun Glow & Golden Embers -->
+  <div class="ambient-glow" aria-hidden="true"></div>
+  <div class="sun-bloom" aria-hidden="true"></div>
+  <canvas id="embers-canvas" class="embers-canvas" aria-hidden="true"></canvas>
+
+  <!-- Gentle Entry Veil (enables instant unmuted song autoplay on 1st tap) -->
+  <div id="intro-veil" class="intro-veil" role="dialog" aria-label="Open Save the Date">
+    <div class="intro-card">
+      <div class="crest-medallion intro-crest">
+        <img src="assets/crest.jpg" alt="R &amp; V Heritage Crest" class="crest-img" />
+      </div>
+      <p class="eyebrow">Save the Date</p>
+      <h2 class="intro-names">Rahul <span class="amp">&amp;</span> Varsha</h2>
+      <p class="intro-sub">02 · 03 · 2027 &nbsp;•&nbsp; Goa</p>
+      <button type="button" id="enter-btn" class="btn btn-primary intro-btn">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <path d="M9 18V5l12-2v13"></path>
+          <circle cx="6" cy="18" r="3"></circle>
+          <circle cx="18" cy="16" r="3"></circle>
+        </svg>
+        Open with Music
+      </button>
+    </div>
+  </div>
+
+  <!-- HERO SECTION -->
+  <header class="hero" id="top">
+    <div class="hero-media">
+      <img
+        src="assets/hero-art.jpg"
+        alt="Fine-art golden-hour illustration of Rahul and Varsha"
+        class="hero-img hero-img-art"
+      />
+      <img
+        src="assets/hero-retouched.jpg"
+        alt="Rahul and Varsha watching the sunset together"
+        class="hero-img hero-img-real"
+      />
+      <div class="hero-scrim" aria-hidden="true"></div>
+    </div>
+
+    <div class="hero-content container">
+      <div class="hero-top">
+        <div class="monogram-wrap crest-medallion" aria-label="Rahul and Varsha Crest">
+          <img src="assets/crest.jpg" alt="R &amp; V Heritage Crest" class="crest-img" />
+        </div>
+        <p class="eyebrow">Save the Date</p>
+      </div>
+
+      <div class="hero-title-group">
+        <h1 class="couple-names">
+          Rahul <span class="amp">&amp;</span> Varsha
+        </h1>
+        <p class="hero-date-line">
+          <span class="mono-pill">02 · 03 · 2027</span>
+          <span class="dot" aria-hidden="true">•</span>
+          <span>Tuesday, 2nd March 2027</span>
+        </p>
+        <p class="hero-location">Like the rivers we meet, settling at the same horizon.</p>
+        <p class="lyric-line" id="lyric-line" aria-live="off"></p>
+      </div>
+
+      <div class="hero-bottom">
+        <!-- Countdown -->
+        <div class="countdown" id="countdown" aria-label="Countdown to the Muhurat">
+          <div class="cd-item">
+            <span class="cd-num" id="cd-days">--</span>
+            <span class="cd-label">Days</span>
+          </div>
+          <span class="cd-sep" aria-hidden="true">:</span>
+          <div class="cd-item">
+            <span class="cd-num" id="cd-hours">--</span>
+            <span class="cd-label">Hours</span>
+          </div>
+          <span class="cd-sep" aria-hidden="true">:</span>
+          <div class="cd-item">
+            <span class="cd-num" id="cd-mins">--</span>
+            <span class="cd-label">Mins</span>
+          </div>
+          <span class="cd-sep" aria-hidden="true">:</span>
+          <div class="cd-item">
+            <span class="cd-num" id="cd-secs">--</span>
+            <span class="cd-label">Secs</span>
+          </div>
+        </div>
+
+        <!-- Calendar Actions -->
+        <div class="hero-actions">
+          <a
+            id="gcal-btn"
+            class="btn btn-primary"
+            href="#"
+            target="_blank"
+            rel="noopener noreferrer"
+          >
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+              <line x1="16" y1="2" x2="16" y2="6"></line>
+              <line x1="8" y1="2" x2="8" y2="6"></line>
+              <line x1="3" y1="10" x2="21" y2="10"></line>
+            </svg>
+            Add to Google Calendar
+          </a>
+          <button type="button" id="ics-btn" class="btn btn-ghost">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+              <polyline points="7 10 12 15 17 10"></polyline>
+              <line x1="12" y1="15" x2="12" y2="3"></line>
+            </svg>
+            Download .ICS
+          </button>
+        </div>
+
+        <a href="#details" class="scroll-cue" aria-label="Scroll to wedding details">
+          <span>Details</span>
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="6 9 12 15 18 9"></polyline>
+          </svg>
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main id="details">
+    <!-- COUPLE / TWO RIVERS -->
+    <section class="section container reveal">
+      <div class="section-header">
+        <p class="eyebrow">Two Rivers • One Horizon</p>
+        <h2 class="section-title">Where the Mandovi meets the Sal</h2>
+        <p class="section-subtitle">
+          The Mandovi flows from the north; the Sal winds through the south. They rarely meet on the map—yet here we are, two rivers converging beneath a Goan sunset.
+        </p>
+        <svg class="river-ornament" viewBox="0 0 220 18" fill="none" aria-hidden="true">
+          <path d="M4 9C34 2 62 16 94 9C126 2 154 16 186 9C198 6.5 208 6.5 216 9" stroke="#F5B971" stroke-width="1" stroke-opacity="0.55" stroke-linecap="round"/>
+          <circle cx="110" cy="9" r="2.5" fill="#E87A3D"/>
+        </svg>
+      </div>
+
+      <div class="couple-grid">
+        <article class="glass-card person-card">
+          <div class="person-tag">The Groom • River Mandovi</div>
+          <h3 class="person-name">Rahul Verlekar</h3>
+          <p class="person-origin">Mapusa, North Goa</p>
+          <p class="person-meta">
+            Computer engineer — like the Mandovi, bold, spirited, and steady in his course.
+          </p>
+        </article>
+
+        <div class="river-divider" aria-hidden="true">
+          <span class="river-line"></span>
+          <div class="crest-medallion crest-center">
+            <img src="assets/crest.jpg" alt="R &amp; V Crest" class="crest-img" />
+          </div>
+          <span class="river-line"></span>
+        </div>
+
+        <article class="glass-card person-card">
+          <div class="person-tag">The Bride • River Sal</div>
+          <h3 class="person-name">Varsha Bandodkar</h3>
+          <p class="person-origin">Nuvem, South Goa</p>
+          <p class="person-meta">
+            Computer engineer, artist &amp; resin creator — like the Sal, gentle and kind, yet effortlessly holding her own.
+          </p>
+        </article>
+      </div>
+    </section>
+
+    <!-- SCHEDULE / TIMELINE -->
+    <section class="section container reveal">
+      <div class="section-header">
+        <p class="eyebrow">The Celebrations</p>
+        <h2 class="section-title">Mark your calendar</h2>
+        <p class="section-subtitle">
+          Celebration events span March 1–2, 2027, leading up to our wedding day.
+        </p>
+      </div>
+
+      <div class="timeline">
+        <article class="glass-card event-card">
+          <div class="event-date">
+            <span class="event-month">Feb 2027</span>
+            <span class="event-day">14</span>
+          </div>
+          <div class="event-body">
+            <span class="event-tag">Milestone</span>
+            <h3 class="event-title">Engagement</h3>
+            <p class="event-time">Sunday, 14th February 2027</p>
+            <p class="event-note">Celebrating our official beginning with close family.</p>
+          </div>
+        </article>
+
+        <article class="glass-card event-card event-featured">
+          <div class="event-date">
+            <span class="event-month">Mar 2027</span>
+            <span class="event-day">02</span>
+          </div>
+          <div class="event-body">
+            <span class="event-tag">Wedding Ceremony</span>
+            <h3 class="event-title">Muhurat</h3>
+            <p class="event-time">Tuesday, 2nd March 2027 • 10:02 AM</p>
+            <p class="event-note">Auspicious morning ceremony at Daivadnya Bhavan.</p>
+          </div>
+        </article>
+
+        <article class="glass-card event-card">
+          <div class="event-date">
+            <span class="event-month">Mar 2027</span>
+            <span class="event-day">02</span>
+          </div>
+          <div class="event-body">
+            <span class="event-tag">Celebration</span>
+            <h3 class="event-title">Reception</h3>
+            <p class="event-time">Tuesday, 2nd March 2027 • 1:00 PM – 3:00 PM</p>
+            <p class="event-note">Lunch, blessings, and celebrations with everyone.</p>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <!-- VENUE -->
+    <section class="section container reveal">
+      <div class="glass-card venue-card">
+        <div class="venue-info">
+          <p class="eyebrow">The Venue</p>
+          <h2 class="venue-name">Daivadnya Bhavan</h2>
+          <p class="venue-address">Calconda, Margao, Goa</p>
+          <p class="venue-note">
+            Formal invitation with full March 1–2 itinerary and travel notes to follow.
+          </p>
+          <div class="venue-actions">
+            <a
+              href="https://www.google.com/maps/search/?api=1&query=Daivadnya+Bhavan+Calconda+Margao+Goa"
+              target="_blank"
+              rel="noopener noreferrer"
+              class="btn btn-primary"
+            >
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <path d="M21 10c0 7-9 13-9 13s-9-6-9-13a9 9 0 0 1 18 0z"></path>
+                <circle cx="12" cy="10" r="3"></circle>
+              </svg>
+              Open in Google Maps
+            </a>
+            <button type="button" id="copy-address-btn" class="btn btn-ghost">
+              Copy Address
+            </button>
+          </div>
+        </div>
+        <div class="venue-stamp" aria-hidden="true">
+          <div class="stamp-inner">
+            <span class="stamp-code">020327</span>
+            <span class="stamp-sub">MARGAO • GOA</span>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="footer container">
+    <div class="crest-medallion footer-crest">
+      <img src="assets/crest.jpg" alt="R &amp; V" class="crest-img" />
+    </div>
+    <p class="footer-names">Rahul &amp; Varsha</p>
+    <p class="footer-meta">02 · 03 · 2027 &nbsp;•&nbsp; verlekars.com</p>
+  </footer>
+
+  <div class="yt-hidden" aria-hidden="true">
+    <div id="yt-player"></div>
+  </div>
+
+  <button
+    type="button"
+    id="music-toggle"
+    class="music-pill"
+    aria-label="Toggle background music"
+    aria-pressed="false"
+  >
+    <span class="eq-bars" aria-hidden="true">
+      <span></span><span></span><span></span>
+    </span>
+    <span class="music-label">Play “her”</span>
+  </button>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script src="script.js"></script>
+</body>
+</html>

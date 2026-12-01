@@ -459,17 +459,14 @@
         targetSpeed = 1.15;
         targetGlow = 1.1;
         targetScale = 1.05;
-        attractHer = 0.004;
       } else if (currentMood === "alive") {
         targetSpeed = 1.35;
         targetGlow = 1.4;
         targetScale = 1.18 + Math.sin(now * 0.004) * 0.08;
-        attractHer = 0.006;
       } else if (currentMood === "found") {
-        targetSpeed = 1.65;
+        targetSpeed = 1.75;
         targetGlow = 1.85;
         targetScale = 1.35;
-        attractHer = 0.022;
       } else if (currentMood === "radiant") {
         targetSpeed = 2.15;
         targetGlow = 2.35;

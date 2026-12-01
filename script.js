@@ -418,6 +418,8 @@
         vx: (Math.random() - 0.5) * 0.2,
         alpha: 0.05 + Math.random() * 0.09,
         phase: Math.random() * Math.PI * 2,
+        orbitR: 32 + Math.random() * 92,
+        orbitSpeed: 0.0014 + Math.random() * 0.0016,
       })),
       ...Array.from({ length: sparkCount }, () => ({
         kind: "spark",
@@ -428,12 +430,15 @@
         vx: (Math.random() - 0.5) * 0.28,
         alpha: 0.18 + Math.random() * 0.45,
         phase: Math.random() * Math.PI * 2,
+        orbitR: 22 + Math.random() * 78,
+        orbitSpeed: 0.002 + Math.random() * 0.0024,
       })),
     ];
 
     let speedCurrent = 1;
     let glowCurrent = 1;
     let scaleCurrent = 1;
+    let attractHerCurrent = 0;
 
     function drawOrbs(now) {
       ctx.clearRect(0, 0, width, height);
@@ -442,7 +447,7 @@
       let targetSpeed = 1;
       let targetGlow = 1;
       let targetScale = 1;
-      let attractSun = 0;
+      let attractHer = 0;
 
       if (currentMood === "lonely") {
         targetSpeed = 0;
@@ -452,35 +457,46 @@
         targetSpeed = 1.15;
         targetGlow = 1.1;
         targetScale = 1.05;
-        attractSun = 0.0008;
+        attractHer = 0.004;
       } else if (currentMood === "alive") {
         targetSpeed = 1.35;
         targetGlow = 1.4;
         targetScale = 1.18 + Math.sin(now * 0.004) * 0.08;
+        attractHer = 0.006;
       } else if (currentMood === "found") {
-        targetSpeed = 1.95;
-        targetGlow = 1.75;
+        targetSpeed = 1.65;
+        targetGlow = 1.85;
         targetScale = 1.35;
+        attractHer = 0.022;
       } else if (currentMood === "radiant") {
-        targetSpeed = 2.6;
-        targetGlow = 2.2;
-        targetScale = 1.5;
+        targetSpeed = 2.15;
+        targetGlow = 2.35;
+        targetScale = 1.5 + Math.sin(now * 0.01) * 0.12;
+        attractHer = 0.038;
       }
 
       speedCurrent += (targetSpeed - speedCurrent) * 0.05;
       glowCurrent += (targetGlow - glowCurrent) * 0.05;
       scaleCurrent += (targetScale - scaleCurrent) * 0.05;
+      attractHerCurrent += (attractHer - attractHerCurrent) * 0.06;
 
-      const sunX = width * 0.68;
-      const sunY = height * 0.42;
+      // Varsha's coordinates on the hero (matches .her-aura position)
+      const heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
+      const inMobileCrop = width <= 640;
+      const herX = width * (inMobileCrop ? 0.58 : 0.595);
+      const herY = heroRect ? heroRect.top + heroRect.height * 0.49 : height * 0.49;
 
       for (const orb of orbs) {
-        orb.y -= orb.vy * speedCurrent;
-        orb.x += (orb.vx + Math.sin(now * 0.001 + orb.phase) * 0.12) * Math.min(1, speedCurrent);
-
-        if (attractSun > 0) {
-          orb.x += (sunX - orb.x) * attractSun;
-          orb.y += (sunY - orb.y) * attractSun;
+        if (attractHerCurrent > 0.002) {
+          // Swirl around Varsha's position
+          const angle = now * orb.orbitSpeed + orb.phase;
+          const targetX = herX + Math.cos(angle) * orb.orbitR;
+          const targetY = herY + Math.sin(angle) * (orb.orbitR * 0.72);
+          orb.x += (targetX - orb.x) * attractHerCurrent;
+          orb.y += (targetY - orb.y) * attractHerCurrent;
+        } else {
+          orb.y -= orb.vy * speedCurrent;
+          orb.x += (orb.vx + Math.sin(now * 0.001 + orb.phase) * 0.12) * Math.min(1, speedCurrent);
         }
 
         if (orb.y < -orb.r * 2) {
@@ -491,11 +507,11 @@
         if (orb.x > width + orb.r * 2) orb.x = -orb.r;
 
         const r = orb.r * scaleCurrent;
-        const a = Math.min(0.9, orb.alpha * glowCurrent);
+        const a = Math.min(0.95, orb.alpha * glowCurrent);
 
         if (orb.kind === "bokeh") {
           const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, r);
-          grad.addColorStop(0, `rgba(245, 185, 113, ${a})`);
+          grad.addColorStop(0, `rgba(255, 224, 166, ${a})`);
           grad.addColorStop(0.55, `rgba(232, 122, 61, ${a * 0.45})`);
           grad.addColorStop(1, "rgba(232, 122, 61, 0)");
           ctx.beginPath();
@@ -503,10 +519,10 @@
           ctx.fillStyle = grad;
           ctx.fill();
         } else {
-          const twinkle = 0.75 + 0.25 * Math.sin(now * 0.005 + orb.phase);
+          const twinkle = 0.7 + 0.3 * Math.sin(now * (currentMood === "radiant" ? 0.012 : 0.005) + orb.phase);
           ctx.beginPath();
           ctx.arc(orb.x, orb.y, r, 0, Math.PI * 2);
-          ctx.fillStyle = `rgba(250, 214, 155, ${a * twinkle})`;
+          ctx.fillStyle = `rgba(255, 236, 194, ${a * twinkle})`;
           ctx.fill();
         }
       }

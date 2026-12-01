@@ -720,6 +720,19 @@ body.mood-radiant .her-aura {
   background: var(--surface-strong);
 }
 
+.story-teaser {
+  margin-top: 2rem;
+  text-align: center;
+  font-family: var(--serif);
+  font-style: italic;
+  font-size: 1.15rem;
+  color: var(--text-muted);
+}
+
+.story-teaser span {
+  color: var(--gold);
+}
+
 /* ---------- TIMELINE ---------- */
 .timeline {
   display: grid;

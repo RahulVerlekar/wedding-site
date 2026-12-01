@@ -79,6 +79,17 @@ body.mood-found .sun-bloom {
   transform: scale(1.08);
 }
 
+body.mood-radiant .sun-bloom {
+  opacity: 1;
+  transform: scale(1.16);
+  background: radial-gradient(
+    circle at 68% 42%,
+    rgba(255, 206, 138, 0.38) 0%,
+    rgba(232, 122, 61, 0.2) 32%,
+    transparent 65%
+  );
+}
+
 body.mood-lonely .hero-img-art,
 body.mood-lonely .hero-img-real {
   filter: brightness(0.55) saturate(0.7) contrast(1.08);
@@ -91,6 +102,11 @@ body.mood-lonely .hero-scrim::after {
 body.mood-found .hero-img-art,
 body.mood-found .hero-img-real {
   filter: saturate(1.16) brightness(1.03) contrast(1.04);
+}
+
+body.mood-radiant .hero-img-art,
+body.mood-radiant .hero-img-real {
+  filter: saturate(1.24) brightness(1.08) contrast(1.05);
 }
 
 body.mood-alive .hero-media {
@@ -971,6 +987,10 @@ body.mood-alive .hero-media {
 }
 
 @media (max-width: 640px) {
+  .hero-img {
+    object-position: 53% 46%;
+  }
+
   .hero-title-group {
     padding-bottom: clamp(2.25rem, 8vh, 4.5rem);
   }

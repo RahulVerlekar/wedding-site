@@ -102,7 +102,7 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  // Shared reveal state: combines mouse movement (0..1) + lyric partial reveal (0..0.6)
+  // Shared reveal state: combines mouse/touch movement (0..1) + lyric partial reveal (0..0.6)
   const heroEl = document.getElementById("top");
   let mouseTargetReveal = 0;
   let mouseCurrentReveal = 0;
@@ -114,8 +114,11 @@
     let lastX = null;
     let lastY = null;
     let lastMoveTime = 0;
+    let touchHoldUntil = 0;
+    let lastPointerType = "mouse";
 
     heroEl.addEventListener("pointermove", (e) => {
+      lastPointerType = e.pointerType || "mouse";
       if (lastX !== null && lastY !== null) {
         const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
         mouseTargetReveal = Math.min(1, mouseTargetReveal + dist * 0.0028);
@@ -123,25 +126,37 @@
       lastX = e.clientX;
       lastY = e.clientY;
       lastMoveTime = performance.now();
+      if (lastPointerType !== "mouse") {
+        touchHoldUntil = lastMoveTime + 1500;
+      }
     });
 
     heroEl.addEventListener("pointerleave", () => {
       lastX = null;
       lastY = null;
-      mouseTargetReveal = 0;
+      if (lastPointerType === "mouse") {
+        mouseTargetReveal = 0;
+      }
     });
 
-    if (window.matchMedia("(hover: none)").matches) {
-      heroEl.addEventListener("click", (e) => {
-        if (e.target.closest("a, button")) return;
-        mouseTargetReveal = mouseTargetReveal > 0.5 ? 0 : 1;
-        lastMoveTime = performance.now();
-      });
-    }
+    // Tap or click hero background (outside links/buttons) to reveal for 3.5s or toggle off
+    heroEl.addEventListener("click", (e) => {
+      if (e.target.closest("a, button")) return;
+      const now = performance.now();
+      if (mouseTargetReveal > 0.5) {
+        mouseTargetReveal = 0;
+        touchHoldUntil = 0;
+      } else {
+        mouseTargetReveal = 1;
+        touchHoldUntil = now + 3500;
+      }
+      lastMoveTime = now;
+    });
 
     function animateReveal() {
-      const idleMs = performance.now() - lastMoveTime;
-      if (idleMs > 220 && mouseTargetReveal > 0) {
+      const now = performance.now();
+      const idleMs = now - lastMoveTime;
+      if (now > touchHoldUntil && idleMs > 220 && mouseTargetReveal > 0) {
         mouseTargetReveal = Math.max(0, mouseTargetReveal - 0.012);
       }
       mouseCurrentReveal += (mouseTargetReveal - mouseCurrentReveal) * 0.14;
@@ -183,7 +198,7 @@
     { start: 23.36, end: 26.90, text: "Tried to trust, but it burned me slowly", mood: "lonely", reveal: 0, peak: false },
     { start: 27.28, end: 30.84, text: "I didn't know what I was looking for", mood: "searching", reveal: 0.12, peak: false },
     { start: 30.84, end: 38.33, text: "Till I found her", mood: "found", reveal: 0.42, peak: true },
-    { start: 38.33, end: 44.98, text: "I found her", mood: "found", reveal: 0.60, peak: true },
+    { start: 38.33, end: 44.98, text: "I found her", mood: "radiant", reveal: 0.62, peak: true },
     { start: 44.98, end: 47.20, text: "Without her", mood: "lonely", reveal: 0.08, peak: false },
     { start: 47.20, end: 51.28, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", mood: "lonely", reveal: 0, peak: false },
     { start: 51.28, end: 58.80, text: "Till I found her", mood: "found", reveal: 0.48, peak: true },
@@ -209,14 +224,14 @@
     { start: 103.35, end: 106.91, text: "Tried to trust, but it burned me slowly", mood: "lonely", reveal: 0, peak: false },
     { start: 107.31, end: 110.79, text: "I didn't know what I was looking for", mood: "searching", reveal: 0.12, peak: false },
     { start: 110.79, end: 118.34, text: "Till I found her", mood: "found", reveal: 0.42, peak: true },
-    { start: 118.34, end: 125.02, text: "I found her", mood: "found", reveal: 0.60, peak: true },
+    { start: 118.34, end: 125.02, text: "I found her", mood: "radiant", reveal: 0.62, peak: true },
     { start: 125.02, end: 127.16, text: "Without her", mood: "lonely", reveal: 0.08, peak: false },
     { start: 127.16, end: 131.29, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", mood: "lonely", reveal: 0, peak: false },
     { start: 131.29, end: 137.55, text: "Till I found her", mood: "found", reveal: 0.48, peak: true },
     { start: 137.55, end: 140.52, text: "And without her", mood: "lonely", reveal: 0.08, peak: false },
     { start: 140.52, end: 144.60, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", mood: "lonely", reveal: 0, peak: false },
     { start: 144.60, end: 150.82, text: "Till I found her", mood: "found", reveal: 0.52, peak: true },
-    { start: 150.82, end: 158.32, text: "Till I found her", mood: "found", reveal: 0.60, peak: true },
+    { start: 150.82, end: 158.32, text: "Till I found her", mood: "radiant", reveal: 0.62, peak: true },
     { start: 158.32, end: 164.20, text: "Ooh", mood: "alive", reveal: 0.35, peak: true },
   ];
 
@@ -228,7 +243,7 @@
 
   function setMoodClass(mood) {
     currentMood = mood;
-    document.body.classList.remove("mood-lonely", "mood-searching", "mood-found", "mood-alive");
+    document.body.classList.remove("mood-lonely", "mood-searching", "mood-found", "mood-alive", "mood-radiant");
     if (mood && mood !== "calm") {
       document.body.classList.add(`mood-${mood}`);
     }
@@ -430,9 +445,9 @@
       let attractSun = 0;
 
       if (currentMood === "lonely") {
-        targetSpeed = 0.55;
-        targetGlow = 0.65;
-        targetScale = 0.85;
+        targetSpeed = 0;
+        targetGlow = 0.25;
+        targetScale = 0.72;
       } else if (currentMood === "searching") {
         targetSpeed = 1.15;
         targetGlow = 1.1;
@@ -446,6 +461,10 @@
         targetSpeed = 1.95;
         targetGlow = 1.75;
         targetScale = 1.35;
+      } else if (currentMood === "radiant") {
+        targetSpeed = 2.6;
+        targetGlow = 2.2;
+        targetScale = 1.5;
       }
 
       speedCurrent += (targetSpeed - speedCurrent) * 0.05;
@@ -457,7 +476,7 @@
 
       for (const orb of orbs) {
         orb.y -= orb.vy * speedCurrent;
-        orb.x += orb.vx + Math.sin(now * 0.001 + orb.phase) * 0.12;
+        orb.x += (orb.vx + Math.sin(now * 0.001 + orb.phase) * 0.12) * Math.min(1, speedCurrent);
 
         if (attractSun > 0) {
           orb.x += (sunX - orb.x) * attractSun;

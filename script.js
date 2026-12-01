@@ -420,6 +420,7 @@
         phase: Math.random() * Math.PI * 2,
         orbitR: 32 + Math.random() * 92,
         orbitSpeed: 0.0014 + Math.random() * 0.0016,
+        sinkTravel: 0,
       })),
       ...Array.from({ length: sparkCount }, () => ({
         kind: "spark",
@@ -432,6 +433,7 @@
         phase: Math.random() * Math.PI * 2,
         orbitR: 22 + Math.random() * 78,
         orbitSpeed: 0.002 + Math.random() * 0.0024,
+        sinkTravel: 0,
       })),
     ];
 
@@ -450,9 +452,9 @@
       let attractHer = 0;
 
       if (currentMood === "lonely") {
-        targetSpeed = 0;
-        targetGlow = 0.25;
-        targetScale = 0.72;
+        targetSpeed = -0.32;
+        targetGlow = 0.28;
+        targetScale = 0.78;
       } else if (currentMood === "searching") {
         targetSpeed = 1.15;
         targetGlow = 1.1;
@@ -475,10 +477,11 @@
         attractHer = 0.038;
       }
 
-      speedCurrent += (targetSpeed - speedCurrent) * 0.05;
-      glowCurrent += (targetGlow - glowCurrent) * 0.05;
-      scaleCurrent += (targetScale - scaleCurrent) * 0.05;
-      attractHerCurrent += (attractHer - attractHerCurrent) * 0.06;
+      // Smooth interpolation (gentle deceleration into sink, natural rise on chorus)
+      speedCurrent += (targetSpeed - speedCurrent) * 0.032;
+      glowCurrent += (targetGlow - glowCurrent) * 0.045;
+      scaleCurrent += (targetScale - scaleCurrent) * 0.045;
+      attractHerCurrent += (attractHer - attractHerCurrent) * 0.055;
 
       // Varsha's coordinates on the hero (matches .her-aura position)
       const heroRect = heroEl ? heroEl.getBoundingClientRect() : null;
@@ -486,15 +489,26 @@
       const herX = width * (inMobileCrop ? 0.58 : 0.595);
       const herY = heroRect ? heroRect.top + heroRect.height * 0.49 : height * 0.49;
 
+      const MAX_SINK = 44;
+
       for (const orb of orbs) {
         if (attractHerCurrent > 0.002) {
+          orb.sinkTravel = 0;
           // Swirl around Varsha's position
           const angle = now * orb.orbitSpeed + orb.phase;
           const targetX = herX + Math.cos(angle) * orb.orbitR;
           const targetY = herY + Math.sin(angle) * (orb.orbitR * 0.72);
           orb.x += (targetX - orb.x) * attractHerCurrent;
           orb.y += (targetY - orb.y) * attractHerCurrent;
+        } else if (speedCurrent < 0) {
+          // Bounded downward sink: eases to a soft hover after ~44px
+          const sinkDamping = Math.max(0, 1 - orb.sinkTravel / MAX_SINK);
+          const dy = -orb.vy * speedCurrent * sinkDamping;
+          orb.y += dy;
+          orb.sinkTravel += dy;
+          orb.x += (orb.vx * 0.4 + Math.sin(now * 0.001 + orb.phase) * 0.05) * sinkDamping;
         } else {
+          orb.sinkTravel = 0;
           orb.y -= orb.vy * speedCurrent;
           orb.x += (orb.vx + Math.sin(now * 0.001 + orb.phase) * 0.12) * Math.min(1, speedCurrent);
         }
@@ -502,6 +516,8 @@
         if (orb.y < -orb.r * 2) {
           orb.y = height + orb.r * 2;
           orb.x = Math.random() * width;
+        } else if (orb.y > height + orb.r * 2) {
+          orb.y = height - orb.r;
         }
         if (orb.x < -orb.r * 2) orb.x = width + orb.r;
         if (orb.x > width + orb.r * 2) orb.x = -orb.r;

@@ -102,19 +102,23 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  // Movement-driven photo reveal: moving mouse more reveals the real photo; stopping reverts to art
+  // Shared reveal state: combines mouse movement (0..1) + lyric partial reveal (0..0.6)
   const heroEl = document.getElementById("top");
+  let mouseTargetReveal = 0;
+  let mouseCurrentReveal = 0;
+  let lyricTargetReveal = 0;
+  let lyricCurrentReveal = 0;
+  let currentMood = "calm";
+
   if (heroEl) {
     let lastX = null;
     let lastY = null;
-    let targetReveal = 0;
-    let currentReveal = 0;
     let lastMoveTime = 0;
 
     heroEl.addEventListener("pointermove", (e) => {
       if (lastX !== null && lastY !== null) {
         const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
-        targetReveal = Math.min(1, targetReveal + dist * 0.0028);
+        mouseTargetReveal = Math.min(1, mouseTargetReveal + dist * 0.0028);
       }
       lastX = e.clientX;
       lastY = e.clientY;
@@ -124,28 +128,34 @@
     heroEl.addEventListener("pointerleave", () => {
       lastX = null;
       lastY = null;
-      targetReveal = 0;
+      mouseTargetReveal = 0;
     });
 
-    // Touch fallback: tapping hero background briefly reveals if not dragging
     if (window.matchMedia("(hover: none)").matches) {
       heroEl.addEventListener("click", (e) => {
         if (e.target.closest("a, button")) return;
-        targetReveal = targetReveal > 0.5 ? 0 : 1;
+        mouseTargetReveal = mouseTargetReveal > 0.5 ? 0 : 1;
         lastMoveTime = performance.now();
       });
     }
 
     function animateReveal() {
       const idleMs = performance.now() - lastMoveTime;
-      if (idleMs > 220 && targetReveal > 0) {
-        targetReveal = Math.max(0, targetReveal - 0.012);
+      if (idleMs > 220 && mouseTargetReveal > 0) {
+        mouseTargetReveal = Math.max(0, mouseTargetReveal - 0.012);
       }
-      currentReveal += (targetReveal - currentReveal) * 0.14;
-      if (currentReveal < 0.001 && targetReveal === 0) {
-        currentReveal = 0;
+      mouseCurrentReveal += (mouseTargetReveal - mouseCurrentReveal) * 0.14;
+      if (mouseCurrentReveal < 0.001 && mouseTargetReveal === 0) {
+        mouseCurrentReveal = 0;
       }
-      heroEl.style.setProperty("--reveal", currentReveal.toFixed(4));
+
+      lyricCurrentReveal += (lyricTargetReveal - lyricCurrentReveal) * 0.045;
+      if (lyricCurrentReveal < 0.001 && lyricTargetReveal === 0) {
+        lyricCurrentReveal = 0;
+      }
+
+      const finalReveal = Math.max(lyricCurrentReveal, mouseCurrentReveal);
+      heroEl.style.setProperty("--reveal", finalReveal.toFixed(4));
       requestAnimationFrame(animateReveal);
     }
     requestAnimationFrame(animateReveal);
@@ -160,54 +170,54 @@
   const musicLabel = musicToggle?.querySelector(".music-label");
   const lyricLineEl = document.getElementById("lyric-line");
 
-  // Exact .lrc timestamps for JVKE - "her"
+  // Exact .lrc timestamps for JVKE - "her" with mood + partial photo reveal
   const LYRIC_CUES = [
-    { start: 6.63, end: 8.77, text: "Hold me close", peak: false },
-    { start: 8.77, end: 10.07, text: "Look me dead in my eyes", peak: false },
-    { start: 10.07, end: 12.03, text: "Dead in my eyes", peak: false },
-    { start: 12.03, end: 13.34, text: "Till the day that I die", peak: false },
-    { start: 13.34, end: 15.42, text: "Dead inside", peak: false },
-    { start: 15.42, end: 16.67, text: "I just wanna feel alive", peak: false },
-    { start: 16.67, end: 20.00, text: "With you, I'm alive", peak: true },
-    { start: 20.00, end: 23.36, text: "Fell in love, but it left me lonely", peak: false },
-    { start: 23.36, end: 26.90, text: "Tried to trust, but it burned me slowly", peak: false },
-    { start: 27.28, end: 30.84, text: "I didn't know what I was looking for", peak: false },
-    { start: 30.84, end: 38.33, text: "Till I found her", peak: true },
-    { start: 38.33, end: 44.98, text: "I found her", peak: true },
-    { start: 44.98, end: 47.20, text: "Without her", peak: false },
-    { start: 47.20, end: 51.28, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", peak: false },
-    { start: 51.28, end: 58.80, text: "Till I found her", peak: true },
-    { start: 59.94, end: 62.95, text: "I've run for many miles, trying to find love", peak: false },
-    { start: 62.95, end: 66.52, text: "From a woman that could love me and never leave my side", peak: false },
-    { start: 66.52, end: 69.86, text: "And I've run for many miles, trying to get away from", peak: false },
-    { start: 69.86, end: 73.90, text: "The things I'm afraid of and everything inside", peak: false },
-    { start: 73.98, end: 75.67, text: "You say that we're already done", peak: false },
-    { start: 75.67, end: 77.27, text: "But what does that even mean?", peak: false },
-    { start: 77.27, end: 79.00, text: "You tell me to open my eyes", peak: false },
-    { start: 79.00, end: 80.57, text: "Thank God, it was just a dream", peak: false },
-    { start: 80.57, end: 82.22, text: "I guess that's how you know that it's love", peak: false },
-    { start: 82.22, end: 83.98, text: "When you're scared to death they'll leave", peak: false },
-    { start: 83.98, end: 86.72, text: "Just say that you'll never leave, never leave, baby", peak: false },
-    { start: 86.72, end: 88.78, text: "Hold me close", peak: false },
-    { start: 88.78, end: 90.07, text: "Look me dead in my eyes", peak: false },
-    { start: 90.07, end: 92.04, text: "Dead in my", peak: false },
-    { start: 92.04, end: 93.33, text: "Till the day that I die", peak: false },
-    { start: 93.33, end: 95.36, text: "Dead inside", peak: false },
-    { start: 95.36, end: 96.69, text: "I just wanna feel alive", peak: false },
-    { start: 96.69, end: 99.96, text: "With you, I'm alive", peak: true },
-    { start: 99.96, end: 103.35, text: "Fell in love, but it left me lonely", peak: false },
-    { start: 103.35, end: 106.91, text: "Tried to trust, but it burned me slowly", peak: false },
-    { start: 107.31, end: 110.79, text: "I didn't know what I was looking for", peak: false },
-    { start: 110.79, end: 118.34, text: "Till I found her", peak: true },
-    { start: 118.34, end: 125.02, text: "I found her", peak: true },
-    { start: 125.02, end: 127.16, text: "Without her", peak: false },
-    { start: 127.16, end: 131.29, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", peak: false },
-    { start: 131.29, end: 137.55, text: "Till I found her", peak: true },
-    { start: 137.55, end: 140.52, text: "And without her", peak: false },
-    { start: 140.52, end: 144.60, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", peak: false },
-    { start: 144.60, end: 150.82, text: "Till I found her", peak: true },
-    { start: 150.82, end: 158.32, text: "Till I found her", peak: true },
-    { start: 158.32, end: 164.20, text: "Ooh", peak: true },
+    { start: 6.63, end: 8.77, text: "Hold me close", mood: "alive", reveal: 0.25, peak: false },
+    { start: 8.77, end: 10.07, text: "Look me dead in my eyes", mood: "alive", reveal: 0.25, peak: false },
+    { start: 10.07, end: 12.03, text: "Dead in my eyes", mood: "alive", reveal: 0.2, peak: false },
+    { start: 12.03, end: 13.34, text: "Till the day that I die", mood: "lonely", reveal: 0, peak: false },
+    { start: 13.34, end: 15.42, text: "Dead inside", mood: "lonely", reveal: 0, peak: false },
+    { start: 15.42, end: 16.67, text: "I just wanna feel alive", mood: "searching", reveal: 0.15, peak: false },
+    { start: 16.67, end: 20.00, text: "With you, I'm alive", mood: "alive", reveal: 0.45, peak: true },
+    { start: 20.00, end: 23.36, text: "Fell in love, but it left me lonely", mood: "lonely", reveal: 0, peak: false },
+    { start: 23.36, end: 26.90, text: "Tried to trust, but it burned me slowly", mood: "lonely", reveal: 0, peak: false },
+    { start: 27.28, end: 30.84, text: "I didn't know what I was looking for", mood: "searching", reveal: 0.12, peak: false },
+    { start: 30.84, end: 38.33, text: "Till I found her", mood: "found", reveal: 0.42, peak: true },
+    { start: 38.33, end: 44.98, text: "I found her", mood: "found", reveal: 0.60, peak: true },
+    { start: 44.98, end: 47.20, text: "Without her", mood: "lonely", reveal: 0.08, peak: false },
+    { start: 47.20, end: 51.28, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", mood: "lonely", reveal: 0, peak: false },
+    { start: 51.28, end: 58.80, text: "Till I found her", mood: "found", reveal: 0.48, peak: true },
+    { start: 59.94, end: 62.95, text: "I've run for many miles, trying to find love", mood: "searching", reveal: 0.12, peak: false },
+    { start: 62.95, end: 66.52, text: "From a woman that could love me and never leave my side", mood: "searching", reveal: 0.22, peak: false },
+    { start: 66.52, end: 69.86, text: "And I've run for many miles, trying to get away from", mood: "searching", reveal: 0.1, peak: false },
+    { start: 69.86, end: 73.90, text: "The things I'm afraid of and everything inside", mood: "lonely", reveal: 0, peak: false },
+    { start: 73.98, end: 75.67, text: "You say that we're already done", mood: "lonely", reveal: 0, peak: false },
+    { start: 75.67, end: 77.27, text: "But what does that even mean?", mood: "lonely", reveal: 0, peak: false },
+    { start: 77.27, end: 79.00, text: "You tell me to open my eyes", mood: "searching", reveal: 0.12, peak: false },
+    { start: 79.00, end: 80.57, text: "Thank God, it was just a dream", mood: "alive", reveal: 0.25, peak: false },
+    { start: 80.57, end: 82.22, text: "I guess that's how you know that it's love", mood: "alive", reveal: 0.3, peak: false },
+    { start: 82.22, end: 83.98, text: "When you're scared to death they'll leave", mood: "searching", reveal: 0.15, peak: false },
+    { start: 83.98, end: 86.72, text: "Just say that you'll never leave, never leave, baby", mood: "alive", reveal: 0.28, peak: false },
+    { start: 86.72, end: 88.78, text: "Hold me close", mood: "alive", reveal: 0.25, peak: false },
+    { start: 88.78, end: 90.07, text: "Look me dead in my eyes", mood: "alive", reveal: 0.25, peak: false },
+    { start: 90.07, end: 92.04, text: "Dead in my", mood: "alive", reveal: 0.2, peak: false },
+    { start: 92.04, end: 93.33, text: "Till the day that I die", mood: "lonely", reveal: 0, peak: false },
+    { start: 93.33, end: 95.36, text: "Dead inside", mood: "lonely", reveal: 0, peak: false },
+    { start: 95.36, end: 96.69, text: "I just wanna feel alive", mood: "searching", reveal: 0.15, peak: false },
+    { start: 96.69, end: 99.96, text: "With you, I'm alive", mood: "alive", reveal: 0.45, peak: true },
+    { start: 99.96, end: 103.35, text: "Fell in love, but it left me lonely", mood: "lonely", reveal: 0, peak: false },
+    { start: 103.35, end: 106.91, text: "Tried to trust, but it burned me slowly", mood: "lonely", reveal: 0, peak: false },
+    { start: 107.31, end: 110.79, text: "I didn't know what I was looking for", mood: "searching", reveal: 0.12, peak: false },
+    { start: 110.79, end: 118.34, text: "Till I found her", mood: "found", reveal: 0.42, peak: true },
+    { start: 118.34, end: 125.02, text: "I found her", mood: "found", reveal: 0.60, peak: true },
+    { start: 125.02, end: 127.16, text: "Without her", mood: "lonely", reveal: 0.08, peak: false },
+    { start: 127.16, end: 131.29, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", mood: "lonely", reveal: 0, peak: false },
+    { start: 131.29, end: 137.55, text: "Till I found her", mood: "found", reveal: 0.48, peak: true },
+    { start: 137.55, end: 140.52, text: "And without her", mood: "lonely", reveal: 0.08, peak: false },
+    { start: 140.52, end: 144.60, text: "I'm a mess, there was nothing 'bout that love that made sense, I was stressed", mood: "lonely", reveal: 0, peak: false },
+    { start: 144.60, end: 150.82, text: "Till I found her", mood: "found", reveal: 0.52, peak: true },
+    { start: 150.82, end: 158.32, text: "Till I found her", mood: "found", reveal: 0.60, peak: true },
+    { start: 158.32, end: 164.20, text: "Ooh", mood: "alive", reveal: 0.35, peak: true },
   ];
 
   let ytPlayer = null;
@@ -215,6 +225,14 @@
   let userPaused = false;
   let isPlaying = false;
   let lastCueText = "";
+
+  function setMoodClass(mood) {
+    currentMood = mood;
+    document.body.classList.remove("mood-lonely", "mood-searching", "mood-found", "mood-alive");
+    if (mood && mood !== "calm") {
+      document.body.classList.add(`mood-${mood}`);
+    }
+  }
 
   function dismissVeil() {
     if (introVeil && !introVeil.classList.contains("is-hidden")) {
@@ -230,6 +248,8 @@
     musicLabel.textContent = playing ? "JVKE — her" : "Play “her”";
     if (!playing) {
       document.body.classList.remove("chorus-peak");
+      setMoodClass("calm");
+      lyricTargetReveal = 0;
       if (lyricLineEl) {
         lyricLineEl.classList.remove("is-visible", "is-peak");
       }
@@ -266,9 +286,13 @@
       lyricLineEl.classList.add("is-visible");
       lyricLineEl.classList.toggle("is-peak", cue.peak);
       document.body.classList.toggle("chorus-peak", cue.peak);
+      setMoodClass(cue.mood);
+      lyricTargetReveal = cue.reveal;
     } else {
       lyricLineEl.classList.remove("is-visible", "is-peak");
       document.body.classList.remove("chorus-peak");
+      setMoodClass("calm");
+      lyricTargetReveal = 0;
       lastCueText = "";
     }
   }
@@ -353,7 +377,7 @@
     });
   }
 
-  // Golden Embers Canvas (reacts softly to chorus-peak)
+  // Two-Layer Orbs of Light Canvas (bokeh orbs + spark motes synced to lyric mood)
   const canvas = document.getElementById("embers-canvas");
   if (canvas && !window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
     const ctx = canvas.getContext("2d");
@@ -365,36 +389,112 @@
       height = canvas.height = window.innerHeight;
     });
 
-    const embers = Array.from({ length: 28 }, () => ({
-      x: Math.random() * width,
-      y: Math.random() * height,
-      r: 0.8 + Math.random() * 1.8,
-      vy: 0.18 + Math.random() * 0.35,
-      vx: (Math.random() - 0.5) * 0.25,
-      alpha: 0.15 + Math.random() * 0.45,
-    }));
+    const isMobile = window.innerWidth < 640;
+    const bokehCount = isMobile ? 6 : 12;
+    const sparkCount = isMobile ? 12 : 24;
 
-    function drawEmbers() {
+    const orbs = [
+      ...Array.from({ length: bokehCount }, () => ({
+        kind: "bokeh",
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 18 + Math.random() * 28,
+        vy: 0.1 + Math.random() * 0.22,
+        vx: (Math.random() - 0.5) * 0.2,
+        alpha: 0.05 + Math.random() * 0.09,
+        phase: Math.random() * Math.PI * 2,
+      })),
+      ...Array.from({ length: sparkCount }, () => ({
+        kind: "spark",
+        x: Math.random() * width,
+        y: Math.random() * height,
+        r: 1.1 + Math.random() * 2.2,
+        vy: 0.22 + Math.random() * 0.38,
+        vx: (Math.random() - 0.5) * 0.28,
+        alpha: 0.18 + Math.random() * 0.45,
+        phase: Math.random() * Math.PI * 2,
+      })),
+    ];
+
+    let speedCurrent = 1;
+    let glowCurrent = 1;
+    let scaleCurrent = 1;
+
+    function drawOrbs(now) {
       ctx.clearRect(0, 0, width, height);
-      const peak = document.body.classList.contains("chorus-peak");
-      const speedMult = peak ? 1.8 : 1;
-      const alphaMult = peak ? 1.45 : 1;
 
-      for (const e of embers) {
-        e.y -= e.vy * speedMult;
-        e.x += e.vx;
-        if (e.y < -10) {
-          e.y = height + 10;
-          e.x = Math.random() * width;
-        }
-        ctx.beginPath();
-        ctx.arc(e.x, e.y, e.r * (peak ? 1.25 : 1), 0, Math.PI * 2);
-        ctx.fillStyle = `rgba(245, 185, 113, ${Math.min(0.85, e.alpha * alphaMult)})`;
-        ctx.fill();
+      // Target dynamics per lyric mood
+      let targetSpeed = 1;
+      let targetGlow = 1;
+      let targetScale = 1;
+      let attractSun = 0;
+
+      if (currentMood === "lonely") {
+        targetSpeed = 0.55;
+        targetGlow = 0.65;
+        targetScale = 0.85;
+      } else if (currentMood === "searching") {
+        targetSpeed = 1.15;
+        targetGlow = 1.1;
+        targetScale = 1.05;
+        attractSun = 0.0008;
+      } else if (currentMood === "alive") {
+        targetSpeed = 1.35;
+        targetGlow = 1.4;
+        targetScale = 1.18 + Math.sin(now * 0.004) * 0.08;
+      } else if (currentMood === "found") {
+        targetSpeed = 1.95;
+        targetGlow = 1.75;
+        targetScale = 1.35;
       }
-      requestAnimationFrame(drawEmbers);
+
+      speedCurrent += (targetSpeed - speedCurrent) * 0.05;
+      glowCurrent += (targetGlow - glowCurrent) * 0.05;
+      scaleCurrent += (targetScale - scaleCurrent) * 0.05;
+
+      const sunX = width * 0.68;
+      const sunY = height * 0.42;
+
+      for (const orb of orbs) {
+        orb.y -= orb.vy * speedCurrent;
+        orb.x += orb.vx + Math.sin(now * 0.001 + orb.phase) * 0.12;
+
+        if (attractSun > 0) {
+          orb.x += (sunX - orb.x) * attractSun;
+          orb.y += (sunY - orb.y) * attractSun;
+        }
+
+        if (orb.y < -orb.r * 2) {
+          orb.y = height + orb.r * 2;
+          orb.x = Math.random() * width;
+        }
+        if (orb.x < -orb.r * 2) orb.x = width + orb.r;
+        if (orb.x > width + orb.r * 2) orb.x = -orb.r;
+
+        const r = orb.r * scaleCurrent;
+        const a = Math.min(0.9, orb.alpha * glowCurrent);
+
+        if (orb.kind === "bokeh") {
+          const grad = ctx.createRadialGradient(orb.x, orb.y, 0, orb.x, orb.y, r);
+          grad.addColorStop(0, `rgba(245, 185, 113, ${a})`);
+          grad.addColorStop(0.55, `rgba(232, 122, 61, ${a * 0.45})`);
+          grad.addColorStop(1, "rgba(232, 122, 61, 0)");
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = grad;
+          ctx.fill();
+        } else {
+          const twinkle = 0.75 + 0.25 * Math.sin(now * 0.005 + orb.phase);
+          ctx.beginPath();
+          ctx.arc(orb.x, orb.y, r, 0, Math.PI * 2);
+          ctx.fillStyle = `rgba(250, 214, 155, ${a * twinkle})`;
+          ctx.fill();
+        }
+      }
+
+      requestAnimationFrame(drawOrbs);
     }
-    requestAnimationFrame(drawEmbers);
+    requestAnimationFrame(drawOrbs);
   }
 
   // Scroll reveal

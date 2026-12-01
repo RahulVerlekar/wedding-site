@@ -63,9 +63,33 @@ body {
   transition: opacity 1.2s ease, transform 1.4s ease;
 }
 
-body.chorus-peak .sun-bloom {
+body.mood-searching .sun-bloom {
+  opacity: 0.45;
+  transform: scale(1);
+}
+
+body.mood-alive .sun-bloom {
+  opacity: 0.72;
+  transform: scale(1.04);
+}
+
+body.chorus-peak .sun-bloom,
+body.mood-found .sun-bloom {
   opacity: 1;
   transform: scale(1.08);
+}
+
+body.mood-lonely .hero-img-art {
+  filter: saturate(0.92) contrast(1.02);
+}
+
+body.mood-found .hero-img-art,
+body.mood-found .hero-img-real {
+  filter: saturate(1.16) brightness(1.03) contrast(1.04);
+}
+
+body.mood-alive .hero-media {
+  transform: scale(1.015);
 }
 
 .embers-canvas {
@@ -160,6 +184,7 @@ body.chorus-peak .sun-bloom {
   position: absolute;
   inset: 0;
   z-index: 0;
+  transition: transform 1.6s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 .hero-img {
@@ -171,6 +196,7 @@ body.chorus-peak .sun-bloom {
   object-position: center 48%;
   animation: slowZoom 26s ease-in-out infinite alternate;
   filter: saturate(1.08) contrast(1.03);
+  transition: filter 1.2s ease;
 }
 
 .hero-img-art {

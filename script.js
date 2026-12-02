@@ -102,13 +102,42 @@
     toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
   }
 
-  // Shared reveal state: combines mouse/touch movement (0..1) + lyric partial reveal (0..0.6)
+  // Shared reveal & 3D state: combines mouse/touch movement (0..1) + lyric partial reveal (0..0.6)
   const heroEl = document.getElementById("top");
   let mouseTargetReveal = 0;
   let mouseCurrentReveal = 0;
   let lyricTargetReveal = 0;
   let lyricCurrentReveal = 0;
   let currentMood = "calm";
+
+  const heroState = (window.__heroState = {
+    reveal: 0,
+    mood: "calm",
+    nx: 0,
+    ny: 0,
+    manualNight: null,
+  });
+
+  const themeToggle = document.getElementById("theme-toggle");
+  const themeIcon = themeToggle?.querySelector(".theme-icon");
+  const themeLabel = themeToggle?.querySelector(".theme-label");
+
+  function updateThemePill(isNight) {
+    if (!themeToggle || !themeIcon || !themeLabel) return;
+    themeToggle.classList.toggle("is-night", isNight);
+    themeToggle.setAttribute("aria-pressed", String(isNight));
+    document.body.classList.toggle("is-night", isNight);
+    themeIcon.textContent = isNight ? "☾" : "☀";
+    themeLabel.textContent = isNight ? "Night" : "Day";
+  }
+
+  if (themeToggle) {
+    themeToggle.addEventListener("click", () => {
+      const nextNight = !(heroState.manualNight === true || document.body.classList.contains("is-night"));
+      heroState.manualNight = nextNight;
+      updateThemePill(nextNight);
+    });
+  }
 
   if (heroEl) {
     let lastX = null;
@@ -119,6 +148,10 @@
 
     heroEl.addEventListener("pointermove", (e) => {
       lastPointerType = e.pointerType || "mouse";
+      const rect = heroEl.getBoundingClientRect();
+      heroState.nx = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      heroState.ny = ((e.clientY - rect.top) / rect.height) * 2 - 1;
+
       if (lastX !== null && lastY !== null) {
         const dist = Math.hypot(e.clientX - lastX, e.clientY - lastY);
         mouseTargetReveal = Math.min(1, mouseTargetReveal + dist * 0.0028);
@@ -134,6 +167,8 @@
     heroEl.addEventListener("pointerleave", () => {
       lastX = null;
       lastY = null;
+      heroState.nx = 0;
+      heroState.ny = 0;
       if (lastPointerType === "mouse") {
         mouseTargetReveal = 0;
       }
@@ -170,6 +205,8 @@
       }
 
       const finalReveal = Math.max(lyricCurrentReveal, mouseCurrentReveal);
+      heroState.reveal = finalReveal;
+      heroState.mood = currentMood;
       heroEl.style.setProperty("--reveal", finalReveal.toFixed(4));
       requestAnimationFrame(animateReveal);
     }

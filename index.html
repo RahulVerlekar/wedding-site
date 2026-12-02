@@ -62,6 +62,7 @@
         alt="Rahul and Varsha together on a golden-hour Goan road"
         class="hero-img hero-img-real"
       />
+      <canvas id="hero-3d-canvas" class="hero-3d-canvas" aria-hidden="true"></canvas>
       <div class="her-aura" aria-hidden="true"></div>
       <div class="hero-scrim" aria-hidden="true"></div>
     </div>
@@ -298,21 +299,35 @@
     <div id="yt-player"></div>
   </div>
 
-  <button
-    type="button"
-    id="music-toggle"
-    class="music-pill"
-    aria-label="Toggle background music"
-    aria-pressed="false"
-  >
-    <span class="eq-bars" aria-hidden="true">
-      <span></span><span></span><span></span>
-    </span>
-    <span class="music-label">Play “her”</span>
-  </button>
+  <div class="control-dock">
+    <button
+      type="button"
+      id="theme-toggle"
+      class="music-pill theme-pill"
+      aria-label="Toggle Day and Night mode"
+      aria-pressed="false"
+    >
+      <span class="theme-icon" aria-hidden="true">☀</span>
+      <span class="theme-label">Day</span>
+    </button>
+
+    <button
+      type="button"
+      id="music-toggle"
+      class="music-pill"
+      aria-label="Toggle background music"
+      aria-pressed="false"
+    >
+      <span class="eq-bars" aria-hidden="true">
+        <span></span><span></span><span></span>
+      </span>
+      <span class="music-label">Play “her”</span>
+    </button>
+  </div>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
 
   <script src="script.js"></script>
+  <script type="module" src="hero3d.js"></script>
 </body>
 </html>

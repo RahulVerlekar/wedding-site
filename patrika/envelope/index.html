@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rahul &amp; Varsha — 8×8 Envelope Designs</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      padding: 24px;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: #1a1a1f;
+      color: #f0ece4;
+    }
+    header {
+      max-width: 1200px;
+      margin: 0 auto 24px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+      border-bottom: 1px solid #33333b;
+      padding-bottom: 16px;
+    }
+    h1 { margin: 0; font-size: 20px; font-weight: 600; color: #f5ead6; }
+    .sub { font-size: 13px; color: #a9a59d; margin-top: 4px; }
+    .nav-links { display: flex; gap: 8px; }
+    .back-link {
+      color: #d9c396;
+      text-decoration: none;
+      font-size: 13px;
+      border: 1px solid #44444f;
+      padding: 8px 14px;
+      border-radius: 8px;
+    }
+    .back-link:hover { border-color: #c59b47; }
+    .grid {
+      max-width: 1200px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(420px, 1fr));
+      gap: 28px;
+    }
+    .card { display: flex; flex-direction: column; gap: 10px; }
+    .top-row {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .title { font-size: 14px; font-weight: 600; color: #d9c396; }
+    .actions { display: flex; gap: 6px; }
+    button, .btn {
+      background: #2b2b33;
+      color: #f5ead6;
+      border: 1px solid #44444f;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    .btn.primary {
+      background: #3e1810;
+      border-color: #c59b47;
+    }
+    button:hover, .btn:hover { border-color: #c59b47; }
+
+    /* Card background + multiply blend for realistic ink-on-card preview */
+    .env-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 1 / 1;
+      border-radius: 4px;
+      overflow: hidden;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.45);
+      background: #e6dac0;
+    }
+    .env-stage .bg-img {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+    }
+    .env-stage .art-img {
+      position: relative;
+      z-index: 1;
+      display: block;
+      width: 100%;
+      height: 100%;
+      mix-blend-mode: multiply;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div>
+      <h1>8" × 8" Envelope Starting Page — Single Ink (#3E1810)</h1>
+      <div class="sub">All 5 variations previewed directly on your invitation card background (single ink #3E1810, zero gold)</div>
+    </div>
+    <div class="nav-links">
+      <a class="back-link" href="/patrika/">← Patrika</a>
+      <a class="back-link" href="/">Save the Date</a>
+    </div>
+  </header>
+
+  <main class="grid">
+    <section class="card">
+      <div class="top-row">
+        <div class="title">V1 — Mahadwar RV Crest (Minimal English + To,)</div>
+        <div class="actions">
+          <button onclick="copySvg('v1.svg', this)">Copy SVG</button>
+          <a class="btn primary" href="v1.svg" download="Envelope-V1-Mahadwar.svg">Download SVG</a>
+        </div>
+      </div>
+      <div class="env-stage">
+        <img class="bg-img" src="card-bg.jpg" alt="Card background" />
+        <img class="art-img" src="v1.svg" alt="Variation 1" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="top-row">
+        <div class="title">V2 — Toran + Original RV Crest (English + To,)</div>
+        <div class="actions">
+          <button onclick="copySvg('v2.svg', this)">Copy SVG</button>
+          <a class="btn primary" href="v2.svg" download="Envelope-V2-Toran-RV.svg">Download SVG</a>
+        </div>
+      </div>
+      <div class="env-stage">
+        <img class="bg-img" src="card-bg.jpg" alt="Card background" />
+        <img class="art-img" src="v2.svg" alt="Variation 2" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="top-row">
+        <div class="title">V3 — Toran + 3 Deity Logos (Konkani + English)</div>
+        <div class="actions">
+          <button onclick="copySvg('v3.svg', this)">Copy SVG</button>
+          <a class="btn primary" href="v3.svg" download="Envelope-V3-Toran-Deities.svg">Download SVG</a>
+        </div>
+      </div>
+      <div class="env-stage">
+        <img class="bg-img" src="card-bg.jpg" alt="Card background" />
+        <img class="art-img" src="v3.svg" alt="Variation 3" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="top-row">
+        <div class="title">V4 — Toran + RV Crest + Couplet + बाबा. राहुल व बाय. वर्षा + QR</div>
+        <div class="actions">
+          <button onclick="copySvg('v4.svg', this)">Copy SVG</button>
+          <a class="btn primary" href="v4.svg" download="Envelope-V4-Konkani-RV.svg">Download SVG</a>
+        </div>
+      </div>
+      <div class="env-stage">
+        <img class="bg-img" src="card-bg.jpg" alt="Card background" />
+        <img class="art-img" src="v4.svg" alt="Variation 4" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="top-row">
+        <div class="title">V5 — Toran + 3 Deities + Couplet + Konkani &amp; English + QR</div>
+        <div class="actions">
+          <button onclick="copySvg('v5.svg', this)">Copy SVG</button>
+          <a class="btn primary" href="v5.svg" download="Envelope-V5-Deities-Bilingual.svg">Download SVG</a>
+        </div>
+      </div>
+      <div class="env-stage">
+        <img class="bg-img" src="card-bg.jpg" alt="Card background" />
+        <img class="art-img" src="v5.svg" alt="Variation 5" />
+      </div>
+    </section>
+  </main>
+
+  <script>
+    async function copySvg(url, btn) {
+      const orig = btn.textContent;
+      btn.textContent = 'Copying...';
+      try {
+        const res = await fetch(url);
+        const text = await res.text();
+        await navigator.clipboard.writeText(text);
+        btn.textContent = 'Copied!';
+      } catch (e) {
+        btn.textContent = 'Use Download';
+      }
+      setTimeout(() => { btn.textContent = orig; }, 2000);
+    }
+  </script>
+</body>
+</html>
